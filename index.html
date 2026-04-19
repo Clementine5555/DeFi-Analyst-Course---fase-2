@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fase 2 — Tools & Workflow Hybrid</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,600;0,700;1,300&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f4f8ff;
+    --white: #ffffff;
+    --blue-50: #eff6ff;
+    --blue-100: #dbeafe;
+    --blue-200: #bfdbfe;
+    --blue-400: #60a5fa;
+    --blue-500: #3b82f6;
+    --blue-600: #2563eb;
+    --blue-700: #1d4ed8;
+    --navy: #0f172a;
+    --slate: #334155;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --border2: #cbd5e1;
+    --green: #10b981;
+    --amber: #f59e0b;
+    --amber-bg: #fffbeb;
+    --red: #ef4444;
+    --red-bg: #fef2f2;
+    --sans: 'DM Sans', sans-serif;
+    --serif: 'Fraunces', serif;
+    --mono: 'DM Mono', monospace;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--navy);
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: radial-gradient(circle, #93c5fd 1px, transparent 1px);
+    background-size: 28px 28px;
+    opacity: 0.18;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .hero {
+    position: relative;
+    background: linear-gradient(135deg, #0c4a6e 0%, #0369a1 55%, #0ea5e9 100%);
+    padding: 72px 24px 80px;
+    text-align: center;
+    overflow: hidden;
+    z-index: 1;
+  }
+
+  .hero::after {
+    content: '';
+    position: absolute;
+    bottom: -2px; left: 0; right: 0;
+    height: 60px;
+    background: var(--bg);
+    clip-path: ellipse(55% 100% at 50% 100%);
+  }
+
+  .hero-eyebrow {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.7);
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.25);
+    padding: 5px 14px;
+    border-radius: 20px;
+    margin-bottom: 20px;
+  }
+
+  .hero h1 {
+    font-family: var(--serif);
+    font-size: clamp(28px, 5vw, 52px);
+    font-weight: 700;
+    color: #fff;
+    line-height: 1.15;
+    margin-bottom: 16px;
+  }
+
+  .hero h1 em { font-style: italic; font-weight: 300; color: #bae6fd; }
+
+  .hero-desc {
+    font-size: 15px;
+    color: rgba(255,255,255,0.8);
+    max-width: 540px;
+    margin: 0 auto 32px;
+    font-weight: 300;
+  }
+
+  .hero-pills { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
+
+  .pill {
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.3);
+    color: #fff;
+    font-size: 12px;
+    font-family: var(--mono);
+    padding: 5px 14px;
+    border-radius: 20px;
+  }
+
+  .toc-nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(255,255,255,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto; white-space: nowrap;
+    padding: 0 16px;
+  }
+
+  .toc-inner { display: flex; max-width: 860px; margin: 0 auto; }
+
+  .toc-btn {
+    background: none; border: none;
+    font-family: var(--mono); font-size: 11px;
+    color: var(--muted); padding: 13px 14px;
+    cursor: pointer; border-bottom: 2px solid transparent;
+    transition: all 0.2s; white-space: nowrap;
+  }
+
+  .toc-btn:hover, .toc-btn.active { color: var(--blue-600); border-bottom-color: var(--blue-500); }
+
+  .page {
+    max-width: 860px; margin: 0 auto;
+    padding: 0 20px 100px;
+    position: relative; z-index: 1;
+  }
+
+  .chapter { margin-top: 64px; }
+
+  .chapter-label { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+
+  .chapter-num {
+    font-family: var(--mono); font-size: 11px;
+    color: var(--blue-500); background: var(--blue-50);
+    border: 1px solid var(--blue-200);
+    padding: 3px 10px; border-radius: 20px; letter-spacing: 1px;
+  }
+
+  .chapter-line { flex: 1; height: 1px; background: var(--border); }
+
+  .chapter h2 {
+    font-family: var(--serif);
+    font-size: clamp(22px, 4vw, 32px);
+    font-weight: 700; color: var(--navy);
+    line-height: 1.2; margin-bottom: 6px;
+  }
+
+  .chapter-sub { font-size: 14px; color: var(--muted); margin-bottom: 28px; font-weight: 300; }
+
+  .prose { font-size: 15px; color: var(--slate); line-height: 1.8; }
+  .prose p { margin-bottom: 18px; }
+  .prose p:last-child { margin-bottom: 0; }
+  .prose strong { color: var(--navy); font-weight: 600; }
+  .prose em { color: var(--blue-600); font-style: normal; font-weight: 500; }
+
+  .section-title {
+    font-family: var(--serif); font-size: 20px; font-weight: 600;
+    color: var(--navy); margin: 36px 0 14px;
+    padding-bottom: 8px; border-bottom: 2px solid var(--blue-100);
+  }
+
+  .box {
+    border-radius: 10px; padding: 18px 20px;
+    margin: 20px 0; font-size: 14px; line-height: 1.7;
+  }
+
+  .box-label {
+    font-family: var(--mono); font-size: 10px;
+    letter-spacing: 2px; text-transform: uppercase;
+    font-weight: 500; margin-bottom: 8px; display: block;
+  }
+
+  .box-analogy { background: var(--blue-50); border: 1px solid var(--blue-200); border-left: 4px solid var(--blue-500); }
+  .box-analogy .box-label { color: var(--blue-600); }
+
+  .box-example { background: #f0fdf4; border: 1px solid #bbf7d0; border-left: 4px solid var(--green); }
+  .box-example .box-label { color: var(--green); }
+
+  .box-warning { background: var(--red-bg); border: 1px solid #fecaca; border-left: 4px solid var(--red); }
+  .box-warning .box-label { color: var(--red); }
+
+  .box-tip { background: var(--amber-bg); border: 1px solid #fde68a; border-left: 4px solid var(--amber); }
+  .box-tip .box-label { color: #92400e; }
+
+  /* TOOL SPOTLIGHT */
+  .tool-spotlight {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    margin: 20px 0;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+
+  .tool-header {
+    background: linear-gradient(90deg, var(--blue-600), var(--blue-500));
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .tool-header h3 {
+    font-family: var(--mono);
+    font-size: 15px;
+    font-weight: 500;
+    color: #fff;
+  }
+
+  .tool-badge {
+    font-family: var(--mono);
+    font-size: 10px;
+    padding: 3px 10px;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.2);
+    color: #fff;
+    flex-shrink: 0;
+  }
+
+  .tool-body { padding: 18px 20px; }
+
+  .tool-body p { font-size: 14px; color: var(--slate); line-height: 1.7; margin-bottom: 14px; }
+  .tool-body p:last-child { margin-bottom: 0; }
+
+  .tool-feature-list { list-style: none; margin: 10px 0; }
+  .tool-feature-list li {
+    font-size: 13px; color: var(--slate);
+    padding: 5px 0; border-bottom: 1px solid var(--border);
+    display: flex; gap: 10px; align-items: flex-start;
+  }
+  .tool-feature-list li:last-child { border-bottom: none; }
+  .tool-feature-list li::before { content: '▸'; color: var(--blue-400); flex-shrink: 0; font-size: 11px; margin-top: 2px; }
+
+  /* PROMPT BLOCK */
+  .prompt-block {
+    background: #0f172a; border-radius: 10px;
+    overflow: hidden; margin: 20px 0;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.12);
+  }
+
+  .prompt-header {
+    display: flex; align-items: center;
+    justify-content: space-between;
+    padding: 10px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+
+  .prompt-label { font-family: var(--mono); font-size: 10px; color: #60a5fa; letter-spacing: 2px; text-transform: uppercase; }
+  .prompt-tag { font-family: var(--mono); font-size: 10px; color: #4ade80; background: rgba(74,222,128,0.1); border: 1px solid rgba(74,222,128,0.2); padding: 2px 8px; border-radius: 10px; }
+
+  .prompt-body {
+    padding: 16px 18px; font-family: var(--mono);
+    font-size: 13px; color: #e2e8f0;
+    line-height: 1.7; white-space: pre-wrap; word-break: break-word;
+  }
+
+  .prompt-body .ph { color: #f59e0b; font-style: italic; }
+  .prompt-body .cm { color: #6b7280; }
+
+  /* WORKFLOW DIAGRAM */
+  .workflow {
+    display: flex;
+    align-items: stretch;
+    gap: 0;
+    margin: 20px 0;
+    overflow-x: auto;
+  }
+
+  .wf-step {
+    flex: 1;
+    min-width: 110px;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-right: none;
+    padding: 16px 12px;
+    text-align: center;
+    position: relative;
+  }
+
+  .wf-step:first-child { border-radius: 8px 0 0 8px; }
+  .wf-step:last-child { border-right: 1px solid var(--border); border-radius: 0 8px 8px 0; }
+
+  .wf-step::after {
+    content: '→';
+    position: absolute;
+    right: -12px; top: 50%;
+    transform: translateY(-50%);
+    color: var(--blue-400);
+    font-size: 16px;
+    z-index: 1;
+    background: var(--bg);
+    padding: 0 2px;
+  }
+
+  .wf-step:last-child::after { display: none; }
+
+  .wf-icon { font-size: 22px; margin-bottom: 6px; }
+  .wf-name { font-family: var(--mono); font-size: 11px; color: var(--blue-600); font-weight: 500; margin-bottom: 4px; }
+  .wf-desc { font-size: 11px; color: var(--muted); line-height: 1.4; }
+
+  /* FW TABLE */
+  .fw-table {
+    width: 100%; border-collapse: collapse;
+    margin: 16px 0; font-size: 13px;
+    background: var(--white); border-radius: 8px;
+    overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+  }
+
+  .fw-table th { background: var(--blue-600); color: #fff; padding: 10px 14px; text-align: left; font-weight: 500; font-size: 12px; }
+  .fw-table td { padding: 10px 14px; border-bottom: 1px solid var(--border); color: var(--slate); vertical-align: top; }
+  .fw-table tr:last-child td { border-bottom: none; }
+  .fw-table tr:nth-child(even) td { background: var(--blue-50); }
+  .fw-table td:first-child { font-family: var(--mono); font-size: 12px; color: var(--blue-600); font-weight: 500; width: 28%; }
+
+  /* STEP LIST */
+  .step-list { list-style: none; margin: 16px 0; }
+  .step-list li { display: flex; gap: 14px; align-items: flex-start; padding: 12px 0; border-bottom: 1px solid var(--border); font-size: 14px; color: var(--slate); }
+  .step-list li:last-child { border-bottom: none; }
+  .step-num { width: 26px; height: 26px; background: var(--blue-600); color: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; flex-shrink: 0; margin-top: 1px; }
+
+  /* TERM GRID */
+  .term-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 16px 0; }
+  @media (max-width: 560px) { .term-grid { grid-template-columns: 1fr; } }
+
+  .term-card { background: var(--white); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; transition: border-color 0.2s; }
+  .term-card:hover { border-color: var(--blue-400); }
+  .term-name { font-family: var(--mono); font-size: 12px; color: var(--blue-600); font-weight: 500; margin-bottom: 5px; }
+  .term-def { font-size: 13px; color: var(--slate); line-height: 1.5; }
+
+  /* COMPARE */
+  .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 16px 0; }
+  @media (max-width: 560px) { .compare { grid-template-columns: 1fr; } }
+  .compare-card { background: var(--white); border: 1px solid var(--border); border-radius: 8px; padding: 16px; }
+  .compare-card h4 { font-family: var(--mono); font-size: 12px; font-weight: 500; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 2px solid var(--blue-100); color: var(--blue-700); }
+  .compare-card ul { list-style: none; }
+  .compare-card ul li { font-size: 13px; color: var(--slate); padding: 4px 0; display: flex; gap: 8px; align-items: flex-start; }
+  .compare-card ul li::before { content: '→'; color: var(--blue-400); flex-shrink: 0; font-size: 12px; margin-top: 1px; }
+
+  /* DIVIDER */
+  .divider { height: 1px; background: linear-gradient(90deg, transparent, var(--blue-200), transparent); margin: 48px 0; }
+
+  /* RECAP */
+  .recap { background: linear-gradient(135deg, #0c4a6e, #0369a1); border-radius: 12px; padding: 24px 28px; margin: 40px 0 0; }
+  .recap h3 { font-family: var(--serif); font-size: 20px; font-weight: 600; margin-bottom: 14px; color: #fff; }
+  .recap ul { list-style: none; }
+  .recap ul li { font-size: 14px; padding: 5px 0; color: rgba(255,255,255,0.9); display: flex; gap: 10px; align-items: flex-start; }
+  .recap ul li::before { content: '✓'; color: #86efac; flex-shrink: 0; font-weight: 700; }
+
+  /* NEXT */
+  .next-card { background: var(--white); border: 1px solid var(--border2); border-radius: 10px; padding: 20px 24px; margin-top: 16px; display: flex; align-items: center; justify-content: space-between; gap: 16px; transition: border-color 0.2s, box-shadow 0.2s; }
+  .next-card:hover { border-color: var(--blue-400); box-shadow: 0 4px 16px rgba(59,130,246,0.1); }
+  .next-card .label { font-family: var(--mono); font-size: 10px; color: var(--muted); letter-spacing: 2px; margin-bottom: 4px; }
+  .next-card .title { font-size: 15px; font-weight: 600; color: var(--navy); }
+  .next-card .arrow { font-size: 22px; color: var(--blue-400); flex-shrink: 0; }
+
+  footer { background: var(--white); border-top: 1px solid var(--border); padding: 32px 24px; text-align: center; position: relative; z-index: 1; }
+  footer p { font-size: 12px; color: var(--muted); }
+  footer strong { color: var(--blue-600); font-family: var(--mono); }
+
+  .fade-up { opacity: 0; transform: translateY(20px); transition: opacity 0.5s ease, transform 0.5s ease; }
+  .fade-up.visible { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 640px) {
+    .hero { padding: 48px 16px 64px; }
+    .page { padding: 0 14px 80px; }
+    .chapter { margin-top: 48px; }
+    .prose { font-size: 14px; }
+    .section-title { font-size: 18px; }
+    .box { padding: 14px 16px; font-size: 13px; }
+    .prompt-body { font-size: 12px; padding: 14px 14px; }
+    .fw-table th, .fw-table td { padding: 8px 10px; font-size: 12px; }
+    .tool-header { padding: 12px 14px; }
+    .tool-body { padding: 14px 14px; }
+    .workflow { flex-direction: column; }
+    .wf-step { border-right: 1px solid var(--border); border-bottom: none; border-radius: 0; }
+    .wf-step:first-child { border-radius: 8px 8px 0 0; }
+    .wf-step:last-child { border-bottom: 1px solid var(--border); border-radius: 0 0 8px 8px; }
+    .wf-step::after { content: '↓'; right: auto; left: 50%; top: auto; bottom: -14px; transform: translateX(-50%); }
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-eyebrow">AI-Powered DeFi Analyst Course</div>
+  <h1>Fase 2 — <em>Tools & Workflow Hybrid</em></h1>
+  <p class="hero-desc">Kuasai DeFiLlama, Dune Analytics, dan gabungkan keduanya dengan AI jadi workflow riset yang efisien dan repeatable.</p>
+  <div class="hero-pills">
+    <div class="pill">6 Topik</div>
+    <div class="pill">2–3 Bulan</div>
+    <div class="pill">Fase Ketiga</div>
+  </div>
+</div>
+
+<nav class="toc-nav">
+  <div class="toc-inner">
+    <button class="toc-btn active" onclick="navTo('overview')">Overview</button>
+    <button class="toc-btn" onclick="navTo('defillama')">DeFiLlama</button>
+    <button class="toc-btn" onclick="navTo('tokenterminal')">Token Terminal</button>
+    <button class="toc-btn" onclick="navTo('dune')">Dune Analytics</button>
+    <button class="toc-btn" onclick="navTo('aitools')">AI Tools Stack</button>
+    <button class="toc-btn" onclick="navTo('workflow')">Workflow</button>
+  </div>
+</nav>
+
+<div class="page">
+
+  <!-- ══════════════════════════════════════ -->
+  <!-- CHAPTER 1: OVERVIEW                   -->
+  <!-- ══════════════════════════════════════ -->
+  <div id="overview" class="chapter fade-up">
+    <div class="chapter-label">
+      <span class="chapter-num">01</span>
+      <div class="chapter-line"></div>
+    </div>
+    <h2>Kenapa Tools Itu Penting</h2>
+    <p class="chapter-sub">Analyst tanpa tools yang tepat seperti dokter tanpa alat diagnosis</p>
+
+    <div class="prose">
+      <p>Di Fase 1 kamu sudah tahu cara berpikir sebagai analyst dan cara pakai AI untuk bantu analisis. Masalahnya, AI nggak punya data real-time. Kamu tetap butuh sumber data yang akurat, dan kamu butuh tahu di mana carinya dan bagaimana cara bacanya.</p>
+      <p>Fase 2 ini tentang membangun <strong>toolkit</strong> kamu dan menggabungkan semuanya jadi satu workflow yang bisa kamu ulang setiap minggu tanpa harus mikir dari awal.</p>
+    </div>
+
+    <div class="section-title">Gambaran Besar Toolstack</div>
+
+    <div class="workflow">
+      <div class="wf-step">
+        <div class="wf-icon">📊</div>
+        <div class="wf-name">DeFiLlama</div>
+        <div class="wf-desc">TVL, fees, revenue, volume</div>
+      </div>
+      <div class="wf-step">
+        <div class="wf-icon">💰</div>
+        <div class="wf-name">Token Terminal</div>
+        <div class="wf-desc">Valuasi, P/S ratio, growth</div>
+      </div>
+      <div class="wf-step">
+        <div class="wf-icon">🔍</div>
+        <div class="wf-name">Dune</div>
+        <div class="wf-desc">On-chain data custom</div>
+      </div>
+      <div class="wf-step">
+        <div class="wf-icon">🤖</div>
+        <div class="wf-name">Claude / AI</div>
+        <div class="wf-desc">Interpretasi & draft</div>
+      </div>
+      <div class="wf-step">
+        <div class="wf-icon">📝</div>
+        <div class="wf-name">Output</div>
+        <div class="wf-desc">Report / thread / dashboard</div>
+      </div>
+    </div>
+
+    <div class="box box-analogy">
+      <span class="box-label">Prinsip Utama</span>
+      Setiap tool punya tugasnya masing-masing. DeFiLlama untuk data makro, Token Terminal untuk valuasi, Dune untuk query spesifik yang nggak tersedia di tempat lain, dan AI untuk interpretasi dan narasi. Jangan pakai AI untuk cari data — pakai AI untuk memahami data.
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- ══════════════════════════════════════ -->
+  <!-- CHAPTER 2: DEFILLAMA                  -->
+  <!-- ══════════════════════════════════════ -->
+  <div id="defillama" class="chapter fade-up">
+    <div class="chapter-label">
+      <span class="chapter-num">02</span>
+      <div class="chapter-line"></div>
+    </div>
+    <h2>DeFiLlama — Dashboard Utama</h2>
+    <p class="chapter-sub">Satu website yang harusnya kamu buka setiap hari</p>
+
+    <div class="prose">
+      <p>DeFiLlama adalah aggregator data DeFi terbesar dan paling terpercaya. Gratis, real-time, dan cover hampir semua protokol di semua chain. Kalau kamu cuma mau kuasai satu tool dulu, ini yang harus dipilih.</p>
+    </div>
+
+    <div class="tool-spotlight">
+      <div class="tool-header">
+        <h3>defillama.com</h3>
+        <span class="tool-badge">GRATIS</span>
+      </div>
+      <div class="tool-body">
+        <p>Ini bukan sekadar dashboard TVL. DeFiLlama punya banyak sub-section yang masing-masing berguna untuk tujuan berbeda. Kamu perlu tahu section mana yang dipakai untuk apa.</p>
+      </div>
+    </div>
+
+    <div class="section-title">Section yang Wajib Dikuasai</div>
+
+    <table class="fw-table">
+      <thead>
+        <tr><th>Section</th><th>Isinya Apa</th><th>Kapan Dipakai</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>TVL</td>
+          <td>Total aset terkunci per protokol dan per chain. Bisa filter by kategori (DEX, lending, dll)</td>
+          <td>Setiap kali mau lihat seberapa besar suatu protokol atau sektor</td>
+        </tr>
+        <tr>
+          <td>Fees & Revenue</td>
+          <td>Fee yang dibayar user dan berapa yang masuk ke protokol vs LP. Bedakan keduanya</td>
+          <td>Untuk analisis apakah protokol punya revenue model yang nyata</td>
+        </tr>
+        <tr>
+          <td>DEXs</td>
+          <td>Volume trading, market share antar DEX, dominasi per chain</td>
+          <td>Analisis sektor DEX, siapa yang menang di chain tertentu</td>
+        </tr>
+        <tr>
+          <td>Stablecoins</td>
+          <td>Market cap, peg status, distribusi per chain, dominasi USDC vs USDT</td>
+          <td>Monitor depeg risk, analisis stablecoin baru</td>
+        </tr>
+        <tr>
+          <td>Yields</td>
+          <td>Yield opportunities di semua protokol, bisa filter by chain dan aset</td>
+          <td>Cari yield opportunities, compare APY antar protokol</td>
+        </tr>
+        <tr>
+          <td>Hacks</td>
+          <td>Riwayat semua exploit di DeFi beserta jumlah dana yang hilang</td>
+          <td>Cek apakah protokol pernah kena hack sebelum masuk</td>
+        </tr>
+        <tr>
+          <td>Bridges</td>
+          <td>Volume bridge antar chain, TVL di bridge</td>
+          <td>Analisis cross-chain flow, dominasi chain tertentu</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="section-title">Cara Baca TVL Chart dengan Benar</div>
+
+    <div class="prose">
+      <p>TVL naik bukan selalu berarti protokol sedang tumbuh. Kamu harus bedakan dua hal:</p>
+    </div>
+
+    <div class="compare">
+      <div class="compare-card">
+        <h4>TVL Naik karena Harga Naik</h4>
+        <ul>
+          <li>Jumlah token yang di-deposit sama</li>
+          <li>Tapi nilai dolarnya naik karena harga ETH naik</li>
+          <li>Ini bukan pertumbuhan organik</li>
+          <li>Cek dengan melihat TVL dalam satuan ETH atau token asli</li>
+        </ul>
+      </div>
+      <div class="compare-card">
+        <h4>TVL Naik karena Deposit Baru</h4>
+        <ul>
+          <li>Jumlah token yang di-deposit bertambah</li>
+          <li>Ini pertumbuhan organik yang lebih bermakna</li>
+          <li>Biasanya bersamaan dengan naiknya unique depositors</li>
+          <li>Konfirmasi dengan data user dari Dune</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="section-title">Fees vs Revenue — Bedain Ini</div>
+
+    <div class="prose">
+      <p>Ini salah satu yang sering salah dipahami pemula. Di DeFiLlama, <em>fees</em> dan <em>revenue</em> itu berbeda:</p>
+      <p><strong>Fees</strong> adalah total biaya yang dibayar user ke protokol — misalnya 0.3% dari setiap swap di Uniswap. Tapi 100% dari fee itu masuk ke LP, bukan ke protokol.</p>
+      <p><strong>Revenue</strong> adalah bagian dari fee yang benar-benar masuk ke treasury atau token holder protokol. Uniswap misalnya belum punya fee switch — jadi revenue protokolnya nol walaupun fee-nya miliaran dolar.</p>
+    </div>
+
+    <div class="box box-tip">
+      <span class="box-label">Tips Praktis</span>
+      Selalu bandingkan revenue antar protokol, bukan fees. Protokol dengan fees tinggi tapi revenue nol artinya semua keuntungan masuk ke LP — bagus untuk LP, tapi token holder nggak dapat apa-apa.
+    </div>
+
+    <div class="prompt-block">
+      <div class="prompt-header">
+        <span class="prompt-label">Prompt Interpretasi DeFiLlama Data</span>
+        <span class="prompt-tag">Template</span>
+      </div>
+      <div class="prompt-body">Berikut data dari DeFiLlama untuk <span class="ph">[protokol]</span>:
+
+TVL 30 hari terakhir: <span class="ph">[trend naik/turun, persentase perubahan]</span>
+Fees 30 hari: <span class="ph">[angka]</span>
+Revenue 30 hari: <span class="ph">[angka]</span>
+Ratio Revenue/Fees: <span class="ph">[persentase]</span>
+Ranking TVL di kategorinya: <span class="ph">[posisi]</span>
+
+Analisis data ini:
+1. Apakah pertumbuhan TVL-nya organik atau driven by price?
+2. Apakah revenue model-nya sustainable untuk token holder?
+3. Bagaimana posisi kompetitifnya di kategori ini?
+4. Ada anomali atau tren yang perlu diteliti lebih lanjut?</div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- ══════════════════════════════════════ -->
+  <!-- CHAPTER 3: TOKEN TERMINAL             -->
+  <!-- ══════════════════════════════════════ -->
+  <div id="tokenterminal" class="chapter fade-up">
+    <div class="chapter-label">
+      <span class="chapter-num">03</span>
+      <div class="chapter-line"></div>
+    </div>
+    <h2>Token Terminal — Valuasi Protokol</h2>
+    <p class="chapter-sub">Analisis protokol DeFi seperti analis saham</p>
+
+    <div class="prose">
+      <p>Token Terminal mengambil pendekatan yang berbeda dari DeFiLlama. Kalau DeFiLlama fokus ke TVL dan likuiditas, Token Terminal fokus ke <strong>metrics finansial</strong> — revenue, earnings, user growth, dan valuasi. Ini lebih cocok untuk analisis fundamental protokol.</p>
+    </div>
+
+    <div class="tool-spotlight">
+      <div class="tool-header">
+        <h3>tokenterminal.com</h3>
+        <span class="tool-badge">FREE TIER</span>
+      </div>
+      <div class="tool-body">
+        <p>Free tier sudah cukup untuk kebutuhan analisis dasar hingga menengah. Data premium seperti historical yang sangat jauh atau breakdown lebih detail butuh subscription, tapi untuk belajar dan riset awal free tier lebih dari cukup.</p>
+      </div>
+    </div>
+
+    <div class="section-title">Metrics Utama di Token Terminal</div>
+
+    <div class="term-grid">
+      <div class="term-card">
+        <div class="term-name">P/S Ratio</div>
+        <div class="term-def">Price-to-Sales. Market cap dibagi annual revenue. Makin rendah = makin "murah" relatif revenue. Seperti P/E di saham tapi pakai revenue karena banyak protokol belum profit.</div>
+      </div>
+      <div class="term-card">
+        <div class="term-name">P/F Ratio</div>
+        <div class="term-def">Price-to-Fees. Market cap dibagi total fees. Berguna untuk protokol yang revenue-nya nol tapi fees-nya besar (seperti Uniswap v3 sebelum fee switch).</div>
+      </div>
+      <div class="term-card">
+        <div class="term-name">Revenue per User</div>
+        <div class="term-def">Revenue dibagi jumlah active user. Ukuran seberapa efisien protokol monetisasi penggunanya. Naik = bagus, turun bisa berarti kompetisi makin ketat.</div>
+      </div>
+      <div class="term-card">
+        <div class="term-name">Active Users</div>
+        <div class="term-def">Unique wallet yang berinteraksi dalam periode tertentu. Lebih susah dimanipulasi dibanding TVL. Tren naik konsisten = adoption yang genuine.</div>
+      </div>
+      <div class="term-card">
+        <div class="term-name">Treasury</div>
+        <div class="term-def">Dana yang dipegang protokol. Penting untuk tahu apakah protokol punya runway yang cukup kalau revenue turun atau market bear.</div>
+      </div>
+      <div class="term-card">
+        <div class="term-name">Token Incentives</div>
+        <div class="term-def">Berapa banyak token yang dikeluarkan sebagai reward. Kalau ini lebih besar dari revenue, protokol sedang "beli" user dengan inflasi.</div>
+      </div>
+    </div>
+
+    <div class="section-title">Cara Baca P/S Ratio</div>
+
+    <div class="prose">
+      <p>P/S ratio berguna untuk compare protokol dalam satu kategori — misalnya compare semua lending protocol atau semua DEX. Tapi jangan pakai angka absolut tanpa konteks:</p>
+    </div>
+
+    <div class="box box-example">
+      <span class="box-label">Contoh Interpretasi</span>
+      <p>Protokol A: P/S ratio 50x. Protokol B: P/S ratio 10x di kategori yang sama.</p>
+      <p style="margin-top:8px">Sekilas Protokol B kelihatan lebih murah. Tapi kalau Protokol A punya revenue growth 200% YoY sementara Protokol B flat, maka premium Protokol A mungkin justified. P/S ratio harus selalu dibaca bersamaan dengan growth rate.</p>
+    </div>
+
+    <div class="box box-warning">
+      <span class="box-label">Hati-hati dengan Token Incentives</span>
+      Kalau protokol keluarkan token incentives lebih besar dari revenue-nya, berarti secara net mereka sedang rugi. Revenue $1M tapi token incentives $3M artinya protokol membakar $2M per bulan untuk maintain user-nya. Ini nggak sustainable.
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- ══════════════════════════════════════ -->
+  <!-- CHAPTER 4: DUNE ANALYTICS             -->
+  <!-- ══════════════════════════════════════ -->
+  <div id="dune" class="chapter fade-up">
+    <div class="chapter-label">
+      <span class="chapter-num">04</span>
+      <div class="chapter-line"></div>
+    </div>
+    <h2>Dune Analytics — On-Chain Deep Dive</h2>
+    <p class="chapter-sub">Query langsung ke data blockchain — lebih powerful dari tool manapun</p>
+
+    <div class="prose">
+      <p>Dune adalah platform yang kasih kamu akses langsung ke data blockchain melalui SQL query. Kalau DeFiLlama dan Token Terminal kasih kamu data yang sudah dikurasi, Dune kasih kamu akses ke raw data — kamu bisa tanya apapun selama datanya ada di blockchain.</p>
+      <p>Kamu nggak harus langsung bisa nulis SQL dari nol. Di Fase 2 ini, fokusnya adalah <em>menggunakan dan memodifikasi</em> dashboard yang sudah ada. Nulis SQL dari nol masuk ke Fase 3.</p>
+    </div>
+
+    <div class="section-title">Cara Mulai di Dune Tanpa SQL</div>
+
+    <ul class="step-list">
+      <li>
+        <div class="step-num">1</div>
+        <div>
+          <strong>Explore Dashboard Publik</strong><br>
+          <span style="color:var(--muted);font-size:13px">Buka dune.com/browse/dashboards — ada ribuan dashboard yang sudah dibuat analis lain. Cari nama protokol yang mau kamu analisis, pasti ada yang sudah buat dashboardnya.</span>
+        </div>
+      </li>
+      <li>
+        <div class="step-num">2</div>
+        <div>
+          <strong>Fork Query yang Ada</strong><br>
+          <span style="color:var(--muted);font-size:13px">Kalau kamu ketemu query yang hampir sesuai kebutuhan tapi perlu sedikit modifikasi, kamu bisa fork — buat salinan query itu di akun kamu dan edit sesuai kebutuhan. Ini cara paling cepat belajar SQL on-chain.</span>
+        </div>
+      </li>
+      <li>
+        <div class="step-num">3</div>
+        <div>
+          <strong>Pakai Dune AI (Wizard)</strong><br>
+          <span style="color:var(--muted);font-size:13px">Dune punya fitur AI yang bisa generate SQL dari deskripsi natural language. Kamu ketik "show me daily active users on Aave v3 Ethereum in the last 90 days" dan dia generate query-nya. Hasilnya nggak selalu sempurna tapi bagus sebagai starting point.</span>
+        </div>
+      </li>
+      <li>
+        <div class="step-num">4</div>
+        <div>
+          <strong>Buat Dashboard Sendiri</strong><br>
+          <span style="color:var(--muted);font-size:13px">Setelah kamu punya beberapa query yang jalan, gabungkan jadi satu dashboard. Ini yang bisa kamu share ke publik dan jadikan portfolio item.</span>
+        </div>
+      </li>
+    </ul>
+
+    <div class="section-title">Tabel yang Sering Dipakai di Dune</div>
+
+    <div class="prose">
+      <p>Dune punya "Spellbook" — kumpulan tabel yang sudah di-pre-process supaya lebih mudah diquery. Ini beberapa yang paling sering dipakai:</p>
+    </div>
+
+    <table class="fw-table">
+      <thead>
+        <tr><th>Tabel</th><th>Isinya</th><th>Contoh Penggunaan</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>dex.trades</td>
+          <td>Semua transaksi swap di DEX yang sudah ter-labeled</td>
+          <td>Volume harian per DEX, pasangan trading terpopuler</td>
+        </tr>
+        <tr>
+          <td>lending.borrow</td>
+          <td>Semua transaksi pinjaman di lending protocols</td>
+          <td>Total borrow per protokol, aset yang paling sering dipinjam</td>
+        </tr>
+        <tr>
+          <td>prices.usd</td>
+          <td>Harga historis token dalam USD</td>
+          <td>Join dengan tabel lain untuk konversi ke nilai dolar</td>
+        </tr>
+        <tr>
+          <td>erc20.transfers</td>
+          <td>Semua transfer token ERC-20</td>
+          <td>Track pergerakan token tertentu, analisis whale</td>
+        </tr>
+        <tr>
+          <td>ethereum.transactions</td>
+          <td>Semua transaksi di Ethereum</td>
+          <td>Analisis gas usage, activity protocol</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="box box-analogy">
+      <span class="box-label">Analoginya</span>
+      Kalau DeFiLlama seperti laporan keuangan tahunan yang sudah jadi, Dune seperti akses langsung ke database perusahaan. Lebih powerful, tapi butuh tahu mau tanya apa.
+    </div>
+
+    <div class="prompt-block">
+      <div class="prompt-header">
+        <span class="prompt-label">Cara Pakai AI untuk Bantu Dune</span>
+        <span class="prompt-tag">Template</span>
+      </div>
+      <div class="prompt-body"><span class="cm">-- Paste query yang ada ke Claude dan minta penjelasan:</span>
+
+"Jelaskan apa yang dilakukan SQL query ini step by step, 
+dan apa yang bisa saya modifikasi untuk mengubah 
+rentang waktu dari 30 hari ke 90 hari?"
+
+<span class="cm">-- Atau minta Claude generate dari deskripsi:</span>
+
+"Saya mau query Dune Analytics untuk lihat:
+- Jumlah unique wallet yang swap di Uniswap v3 per hari
+- Di chain Ethereum
+- Dalam 60 hari terakhir
+- Dikelompokkan per pool
+
+Bantu saya buat query SQL-nya menggunakan tabel dex.trades"</div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- ══════════════════════════════════════ -->
+  <!-- CHAPTER 5: AI TOOLS STACK             -->
+  <!-- ══════════════════════════════════════ -->
+  <div id="aitools" class="chapter fade-up">
+    <div class="chapter-label">
+      <span class="chapter-num">05</span>
+      <div class="chapter-line"></div>
+    </div>
+    <h2>AI Tools Stack untuk DeFi Analyst</h2>
+    <p class="chapter-sub">Tool mana yang dipakai untuk apa — biar nggak boros dan efisien</p>
+
+    <div class="prose">
+      <p>Di 2026 ada banyak AI tool yang bisa dipakai untuk riset DeFi. Tapi pakai semua sekaligus itu buang waktu dan uang. Ini rekomendasi stack yang efisien berdasarkan kegunaan masing-masing:</p>
+    </div>
+
+    <div class="tool-spotlight">
+      <div class="tool-header">
+        <h3>Claude (Anthropic)</h3>
+        <span class="tool-badge">UTAMA</span>
+      </div>
+      <div class="tool-body">
+        <p>Ini main tool kamu untuk analisis mendalam. Kelebihan Claude dibanding model lain untuk DeFi research: context window yang besar (bisa paste dokumen panjang sekaligus), reasoning yang baik untuk analisis multi-step, dan kemampuan nulis laporan yang terstruktur.</p>
+        <ul class="tool-feature-list">
+          <li>Interpretasi data on-chain yang sudah kamu kumpulkan</li>
+          <li>Draft research report dari poin-poin analisis</li>
+          <li>Bantu debug SQL query Dune</li>
+          <li>Jelaskan mekanisme protokol yang kompleks</li>
+          <li>Brainstorm risiko dan pertanyaan yang belum terjawab</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="tool-spotlight">
+      <div class="tool-header">
+        <h3>Perplexity AI</h3>
+        <span class="tool-badge">RISET CEPAT</span>
+      </div>
+      <div class="tool-body">
+        <p>Perplexity bagus untuk riset dengan sumber yang ter-cite dan data yang lebih real-time dari Claude. Cocok untuk cari informasi terkini tentang protokol — berita terbaru, announcement, atau konteks yang butuh data post-cutoff.</p>
+        <ul class="tool-feature-list">
+          <li>Cari berita terbaru tentang protokol tertentu</li>
+          <li>Verifikasi fakta dengan sumber yang bisa diklik</li>
+          <li>Quick overview protokol yang baru kamu dengar</li>
+          <li>Bandingkan opini komunitas tentang suatu protokol</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="tool-spotlight">
+      <div class="tool-header">
+        <h3>Grok (xAI)</h3>
+        <span class="tool-badge">SENTIMENT</span>
+      </div>
+      <div class="tool-body">
+        <p>Grok punya akses real-time ke Twitter/X, yang sangat penting di DeFi karena banyak alpha dan opini penting komunitas pertama kali muncul di sana. Pakai Grok untuk sentiment analysis dan track narasi yang sedang berkembang.</p>
+        <ul class="tool-feature-list">
+          <li>Monitor sentimen komunitas tentang protokol tertentu</li>
+          <li>Track apa yang dibicarakan KOL (Key Opinion Leader) DeFi</li>
+          <li>Identifikasi narasi yang sedang building up</li>
+          <li>Cari alfa yang belum masuk mainstream media</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="tool-spotlight">
+      <div class="tool-header">
+        <h3>NotebookLM (Google)</h3>
+        <span class="tool-badge">SYNTHESIS</span>
+      </div>
+      <div class="tool-body">
+        <p>NotebookLM bagus kalau kamu punya banyak dokumen panjang yang harus disintesis — whitepaper, audit report, governance proposal. Kamu upload semua dokumen, lalu bisa tanya apapun dan NotebookLM jawab berdasarkan dokumen itu saja.</p>
+        <ul class="tool-feature-list">
+          <li>Baca whitepaper panjang dengan cepat</li>
+          <li>Synthesize multiple audit reports sekaligus</li>
+          <li>Analisis governance proposals dan diskusi forum</li>
+          <li>Cross-reference informasi dari berbagai sumber</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="box box-tip">
+      <span class="box-label">Stack Minimum untuk Mulai</span>
+      Kalau mau hemat, mulai dengan Claude (free tier) + Perplexity (free tier) + DeFiLlama + Token Terminal. Empat ini sudah cukup untuk riset berkualitas. Tambah tool lain kalau sudah butuh secara spesifik.
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- ══════════════════════════════════════ -->
+  <!-- CHAPTER 6: WORKFLOW                   -->
+  <!-- ══════════════════════════════════════ -->
+  <div id="workflow" class="chapter fade-up">
+    <div class="chapter-label">
+      <span class="chapter-num">06</span>
+      <div class="chapter-line"></div>
+    </div>
+    <h2>Membangun Research Workflow</h2>
+    <p class="chapter-sub">Sistem yang bisa kamu ulang setiap minggu tanpa harus mulai dari nol</p>
+
+    <div class="prose">
+      <p>Konsistensi adalah yang membedakan analyst serius dari yang hanya sesekali riset. Kamu butuh workflow yang bisa diulang, terdokumentasi, dan makin cepat seiring waktu karena kamu sudah familiar dengan prosesnya.</p>
+    </div>
+
+    <div class="section-title">Workflow Riset Mingguan</div>
+
+    <ul class="step-list">
+      <li>
+        <div class="step-num">1</div>
+        <div>
+          <strong>Idea Generation (15–30 menit)</strong><br>
+          <span style="color:var(--muted);font-size:13px">Pilih topik minggu ini. Bisa dari: protokol yang TVL-nya tiba-tiba naik di DeFiLlama, narasi yang ramai di Twitter, protokol yang baru launch, atau sektor yang belum banyak ditulis. Grok dan Perplexity bagus untuk bagian ini.</span>
+        </div>
+      </li>
+      <li>
+        <div class="step-num">2</div>
+        <div>
+          <strong>Data Collection (30–60 menit)</strong><br>
+          <span style="color:var(--muted);font-size:13px">Buka DeFiLlama, Token Terminal, dan Dune. Kumpulkan semua angka penting: TVL, revenue, fees, user growth, P/S ratio. Screenshot atau catat di Notion. Ini bagian yang nggak bisa diserahkan ke AI.</span>
+        </div>
+      </li>
+      <li>
+        <div class="step-num">3</div>
+        <div>
+          <strong>Protocol Deep Dive (30–45 menit)</strong><br>
+          <span style="color:var(--muted);font-size:13px">Baca dokumentasi protokol. Paste bagian yang penting atau membingungkan ke Claude untuk penjelasan. Cek audit reports. Baca forum governance untuk understanding terkini tentang arah protokol.</span>
+        </div>
+      </li>
+      <li>
+        <div class="step-num">4</div>
+        <div>
+          <strong>AI Interpretation (20–30 menit)</strong><br>
+          <span style="color:var(--muted);font-size:13px">Paste semua data yang sudah dikumpulkan ke Claude. Minta interpretasi, identifikasi risiko, dan assessment keseluruhan. Ini bukan nulis report — ini brainstorming dengan AI untuk pastikan kamu nggak kelewat sesuatu.</span>
+        </div>
+      </li>
+      <li>
+        <div class="step-num">5</div>
+        <div>
+          <strong>Draft & Edit (45–60 menit)</strong><br>
+          <span style="color:var(--muted);font-size:13px">Dari semua poin yang sudah terkumpul, minta AI bantu draft report. Kamu review, edit, tambahkan opini personal kamu, dan pastikan semua angka akurat. Ini bagian yang paling penting — suara dan judgment kamu yang bikin report berbeda dari yang lain.</span>
+        </div>
+      </li>
+      <li>
+        <div class="step-num">6</div>
+        <div>
+          <strong>Publish (15 menit)</strong><br>
+          <span style="color:var(--muted);font-size:13px">Publish ke Mirror, Substack, atau jadikan thread Twitter. Tambahkan disclaimer. Share ke komunitas yang relevan. Catat feedback yang masuk untuk perbaikan report berikutnya.</span>
+        </div>
+      </li>
+    </ul>
+
+    <div class="section-title">Template Notion untuk Tracking</div>
+
+    <div class="prose">
+      <p>Buat database Notion dengan field berikut untuk setiap riset yang kamu kerjakan:</p>
+    </div>
+
+    <table class="fw-table">
+      <thead>
+        <tr><th>Field</th><th>Isinya</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Protokol</td>
+          <td>Nama protokol yang diriset</td>
+        </tr>
+        <tr>
+          <td>Tanggal Riset</td>
+          <td>Penting untuk konteks — data DeFi berubah cepat</td>
+        </tr>
+        <tr>
+          <td>Data Snapshot</td>
+          <td>TVL, revenue, users pada tanggal riset</td>
+        </tr>
+        <tr>
+          <td>Key Findings</td>
+          <td>3–5 poin paling penting dari riset</td>
+        </tr>
+        <tr>
+          <td>Red Flags</td>
+          <td>Risiko spesifik yang ditemukan</td>
+        </tr>
+        <tr>
+          <td>Link Report</td>
+          <td>Link ke published report</td>
+        </tr>
+        <tr>
+          <td>Follow-up</td>
+          <td>Hal yang perlu dicek lagi di masa depan</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="box box-example">
+      <span class="box-label">Target Realistis Fase 2</span>
+      Selesaikan workflow ini sampai kamu bisa produksi <strong>1 research report per minggu secara konsisten selama 4 minggu berturut-turut</strong>. Bukan soal kualitasnya sempurna — tapi soal sistemnya jalan dan kamu terbiasa dengan prosesnya. Kualitas naik seiring pengalaman.
+    </div>
+
+    <div class="box box-warning">
+      <span class="box-label">Jangan Terjebak Perfectionisme</span>
+      Report pertama kamu tidak akan sempurna. Report kelima kamu akan jauh lebih baik dari yang pertama. Tapi kalau kamu nggak publish yang pertama, kamu nggak akan pernah sampai ke yang kelima. Publish, terima feedback, improve.
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- RECAP -->
+  <div class="recap fade-up">
+    <h3>Rangkuman Fase 2</h3>
+    <ul>
+      <li>DeFiLlama adalah first stop untuk TVL, fees, revenue — bedakan fees vs revenue karena keduanya sangat berbeda</li>
+      <li>TVL naik bisa karena harga naik, bukan selalu pertumbuhan organik — cek dengan data user</li>
+      <li>Token Terminal memberikan perspective valuasi — P/S ratio, token incentives vs revenue</li>
+      <li>Dune bisa dipakai tanpa SQL dulu — fork dashboard yang ada atau pakai Dune AI Wizard</li>
+      <li>Stack AI minimal: Claude untuk analisis + Perplexity untuk riset terkini sudah cukup untuk mulai</li>
+      <li>Workflow yang terdokumentasi dan repeatable lebih valuable dari riset brilliant yang jarang</li>
+      <li>Target Fase 2: 1 published report per minggu selama 4 minggu berturut-turut</li>
+    </ul>
+  </div>
+
+  <!-- NEXT -->
+  <div style="margin-top:32px">
+    <div style="font-family:var(--mono);font-size:10px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-bottom:10px">Selanjutnya</div>
+    <a href="https://clementine5555.github.io/DeFi-Analyst-Course---fase-3/" style="text-decoration:none;display:block">
+      <div class="next-card">
+        <div>
+          <div class="label">Fase 3</div>
+          <div class="title">Data & On-Chain Intelligence — SQL, Python, dan AI Agent Pertamamu</div>
+        </div>
+        <div class="arrow">→</div>
+      </div>
+    </a>
+  </div>
+
+</div>
+
+<footer>
+  <p>Bagian dari <strong>AI-Powered DeFi Analyst Course</strong> — Ditulis oleh <strong>Chloe</strong> untuk Cerulean</p>
+  <p style="margin-top:6px;font-size:11px">Bukan financial advice. Semua contoh untuk ilustrasi.</p>
+</footer>
+
+<script>
+  const sections = ['overview','defillama','tokenterminal','dune','aitools','workflow'];
+  const btns = document.querySelectorAll('.toc-btn');
+
+  window.addEventListener('scroll', () => {
+    let current = sections[0];
+    sections.forEach(id => {
+      const el = document.getElementById(id);
+      if (el && el.getBoundingClientRect().top < 140) current = id;
+    });
+    btns.forEach((btn, i) => btn.classList.toggle('active', sections[i] === current));
+  });
+
+  function navTo(id) {
+    document.getElementById(id).scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  const faders = document.querySelectorAll('.fade-up');
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.08 });
+  faders.forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
